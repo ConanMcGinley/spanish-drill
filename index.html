@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Spanish Drill</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spanish">
+<meta name="theme-color" content="#FAF7F2">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --ink: #2B2118;
+    --muted: #8A7E72;
+    --accent: #C8442A;
+    --accent-dark: #A93A24;
+    --gold: #E8A93D;
+    --green: #4E9455;
+    --blue: #4A7FB5;
+    --line: #EDE6DC;
+    --shadow: 0 2px 10px rgba(60,40,20,.07);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    touch-action: manipulation; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #app { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+
+  .view { display: none; animation: fade .18s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: none;} }
+
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; min-height: 36px; }
+  .topbar h2 { font-size: 20px; margin: 0; flex: 1; }
+  .back { border: none; background: none; color: var(--accent); font-size: 17px; font-weight: 600; padding: 6px 8px 6px 0; cursor: pointer; }
+
+  /* Home */
+  .brand { text-align: center; margin: 18px 0 6px; }
+  .brand h1 { font-size: 28px; margin: 0; letter-spacing: .3px; }
+  .brand h1 .n { color: var(--accent); }
+  .brand p { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .due-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 18px; text-align: center; margin: 18px 0 14px; }
+  .due-num { font-size: 52px; font-weight: 700; line-height: 1; color: var(--accent); }
+  .due-label { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .btn { display: block; width: 100%; border: none; border-radius: 14px; padding: 16px;
+    font-size: 17px; font-weight: 600; cursor: pointer; margin: 10px 0; font-family: inherit; }
+  .btn:active { transform: scale(.985); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:disabled { background: #D8CFC4; color: #fff; }
+  .btn-secondary { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+
+  .settings { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px 16px; margin-top: 16px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+  .setting-row + .setting-row { border-top: 1px solid var(--line); }
+  .setting-row label { font-size: 15px; font-weight: 500; }
+  .seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; }
+  .seg button { border: none; background: none; padding: 7px 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  select, input[type="text"], textarea {
+    font-family: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; background: var(--card); color: var(--ink); }
+  select { padding: 8px 10px; }
+
+  /* Review */
+  .progress { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .flash { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 20px; text-align: center; cursor: pointer; }
+  .flash .dirtag { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 14px; }
+  .flash .prompt { font-size: 32px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .flash .answer { font-size: 24px; font-weight: 600; color: var(--accent); margin-top: 18px;
+    padding-top: 18px; border-top: 1px solid var(--line); width: 100%; line-height: 1.3; overflow-wrap: anywhere; }
+  .flash .hint { color: var(--muted); font-size: 14px; margin-top: 22px; }
+  .grades { display: flex; gap: 8px; margin-top: 14px; }
+  .grades button { flex: 1; border: none; border-radius: 12px; padding: 13px 4px 11px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 700; color: #fff; }
+  .grades button span { display: block; font-size: 10.5px; font-weight: 600; opacity: .85; margin-top: 2px; }
+  .g-again { background: #C0503C; }
+  .g-hard  { background: var(--gold); }
+  .g-good  { background: var(--green); }
+  .g-easy  { background: var(--blue); }
+  .grades.hidden, .hidden { display: none !important; }
+
+  .summary { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 26px 20px; text-align: center; }
+  .summary h3 { margin: 0 0 4px; font-size: 22px; }
+  .summary p { color: var(--muted); margin: 0 0 16px; }
+  .sumgrid { display: flex; justify-content: center; gap: 18px; margin-bottom: 8px; }
+  .sumgrid div { font-size: 13px; color: var(--muted); }
+  .sumgrid b { display: block; font-size: 22px; color: var(--ink); }
+
+  /* Forms */
+  .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 10px; font-size: 16px; }
+  .panel p.note { color: var(--muted); font-size: 13px; margin: 6px 0 10px; line-height: 1.45; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field textarea { width: 100%; }
+  textarea { min-height: 110px; resize: vertical; }
+  .msg { font-size: 14px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+  .msg.ok { color: var(--green); }
+  .msg.err { color: var(--accent); }
+
+  .browse-list { margin-top: 10px; }
+  .browse-row { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--line); }
+  .browse-row .words { flex: 1; font-size: 15px; overflow-wrap: anywhere; }
+  .browse-row .words small { color: var(--muted); display: block; }
+  .browse-row .del { border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+
+  /* Stats */
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+  .stat b { display: block; font-size: 26px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .forecast-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .forecast-row .d { width: 74px; color: var(--muted); }
+  .forecast-row .bar { height: 14px; background: var(--accent); border-radius: 7px; min-width: 2px; }
+  .forecast-row .n { color: var(--muted); }
+
+  .filebtn { display: inline-block; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="brand">
+      <h1>Spanish <span class="n">Drill</span></h1>
+      <p id="home-sub"></p>
+    </div>
+    <div class="due-card">
+      <div class="due-num" id="due-num">0</div>
+      <div class="due-label" id="due-detail"></div>
+    </div>
+    <button class="btn btn-primary" id="btn-start">Start Review</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-nav="add">Add Words</button>
+      <button class="btn btn-secondary" data-nav="stats">Statistics</button>
+    </div>
+    <button class="btn btn-secondary" data-nav="data">Import / Export</button>
+
+    <div class="settings">
+      <div class="setting-row">
+        <label>Direction</label>
+        <div class="seg" id="seg-dir">
+          <button data-dir="es2en">ES → EN</button>
+          <button data-dir="en2es">EN → ES</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>New words per day</label>
+        <select id="new-per-day">
+          <option>5</option><option>10</option><option>20</option><option>30</option><option>50</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="view">
+    <div class="topbar">
+      <button class="back" data-nav="home">‹ Home</button>
+      <h2></h2>
+      <div class="progress" id="rev-progress"></div>
+    </div>
+    <div id="rev-active">
+      <div class="flash" id="flash">
+        <div class="dirtag" id="flash-dir"></div>
+        <div class="prompt" id="flash-prompt"></div>
+        <div class="answer hidden" id="flash-answer"></div>
+        <div class="hint" id="flash-hint">Tap to reveal</div>
+      </div>
+      <div class="grades hidden" id="grades">
+        <button class="g-again" data-grade="again">Again<span id="iv-again"></span></button>
+        <button class="g-hard"  data-grade="hard">Hard<span id="iv-hard"></span></button>
+        <button class="g-good"  data-grade="good">Good<span id="iv-good"></span></button>
+        <button class="g-easy"  data-grade="easy">Easy<span id="iv-easy"></span></button>
+      </div>
+    </div>
+    <div id="rev-summary" class="summary hidden">
+      <h3>Session complete</h3>
+      <p id="sum-line"></p>
+      <div class="sumgrid">
+        <div><b id="sum-again">0</b>Again</div>
+        <div><b id="sum-hard">0</b>Hard</div>
+        <div><b id="sum-good">0</b>Good</div>
+        <div><b id="sum-easy">0</b>Easy</div>
+      </div>
+      <button class="btn btn-primary" data-nav="home">Done</button>
+    </div>
+  </section>
+
+  <!-- ADD WORDS -->
+  <section id="view-add" class="view">
+    <div class="topbar">
+      <button class="back" data-nav="home">‹ Home</button>
+      <h2>Add Words</h2>
+    </div>
+    <div class="panel">
+      <div class="field"><label>Spanish</label><input type="text" id="add-es" autocapitalize="none" placeholder="la biblioteca"></div>
+      <div class="field"><label>English</label><input type="text" id="add-en" autocapitalize="none" placeholder="the library"></div>
+      <button class="btn btn-primary" id="btn-add">Add Card</button>
+      <div class="msg" id="add-msg"></div>
+    </div>
+    <div class="panel">
+      <h3>Browse cards</h3>
+      <div class="field"><input type="text" id="browse-q" placeholder="Search Spanish or English…"></div>
+      <div class="browse-list" id="browse-list"></div>
+    </div>
+  </section>
+
+  <!-- IMPORT / EXPORT -->
+  <section id="view-data" class="view">
+    <div class="topbar">
+      <button class="back" data-nav="home">‹ Home</button>
+      <h2>Import / Export</h2>
+    </div>
+    <div class="panel">
+      <h3>Import words (CSV)</h3>
+      <p class="note">One card per line: <b>spanish,english</b>. Paste below or choose a .csv file. Duplicates are skipped.</p>
+      <div class="field"><textarea id="csv-text" placeholder="el perro,the dog&#10;correr,to run"></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-csv-file">Choose File</button>
+        <button class="btn btn-primary" id="btn-csv-import">Import</button>
+      </div>
+      <input type="file" id="csv-file" accept=".csv,.txt,text/csv,text/plain" class="hidden">
+      <div class="msg" id="csv-msg"></div>
+    </div>
+    <div class="panel">
+      <h3>Backup</h3>
+      <p class="note">Your deck and progress live only on this device. Export a backup now and then and save it to iCloud Files. Restoring replaces everything with the backup.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-export">Export Backup</button>
+        <button class="btn btn-secondary" id="btn-restore">Restore</button>
+      </div>
+      <input type="file" id="restore-file" accept=".json,application/json" class="hidden">
+      <div class="msg" id="data-msg"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="view-stats" class="view">
+    <div class="topbar">
+      <button class="back" data-nav="home">‹ Home</button>
+      <h2>Statistics</h2>
+    </div>
+    <div class="statgrid">
+      <div class="stat"><b id="st-total">0</b><span>total cards</span></div>
+      <div class="stat"><b id="st-learned">0</b><span>in review rotation</span></div>
+      <div class="stat"><b id="st-new">0</b><span>not yet seen</span></div>
+      <div class="stat"><b id="st-today">0</b><span>reviews today</span></div>
+      <div class="stat"><b id="st-streak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="st-alltime">0</b><span>reviews all-time</span></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>Due over the next week</h3>
+      <div id="forecast"></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="seed.js"></script>
+<script>
+'use strict';
+const MIN = 60000, DAY = 86400000;
+const $ = id => document.getElementById(id);
+
+/* ---------- IndexedDB (whole state as one record) ---------- */
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('spanish-drill', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('kv').objectStore('kv').get(key);
+    t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error);
+  });
+}
+async function idbSet(key, val) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const t = db.transaction('kv', 'readwrite');
+    t.objectStore('kv').put(val, key);
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+
+/* ---------- State ---------- */
+let S = null;
+let saveQueued = false;
+function save() {
+  if (saveQueued) return;
+  saveQueued = true;
+  setTimeout(() => {
+    saveQueued = false;
+    idbSet('state', JSON.parse(JSON.stringify(S))).catch(e => console.error('save failed', e));
+  }, 150);
+}
+function newCard(es, en, pos) {
+  return { id: 'c' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+    es, en, state: 'new', interval: 0, ease: 2.5, due: 0, reps: 0, lapses: 0,
+    addedAt: Date.now(), pos: pos ?? 0 };
+}
+function defaultState() {
+  const cards = (typeof SEED !== 'undefined' ? SEED : []).map((w, i) => newCard(w[0], w[1], i + 1000));
+  return { version: 1, settings: { direction: 'es2en', newPerDay: 20 }, cards, log: {}, created: Date.now() };
+}
+function norm(s) {
+  return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(el|la|los|las|un|una|to)\s+/, '');
+}
+function hasDup(es) { const n = norm(es); return S.cards.some(c => norm(c.es) === n); }
+function todayKey(ts = Date.now()) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dayLog() {
+  const k = todayKey();
+  if (!S.log[k]) S.log[k] = { reviews: 0, introduced: 0 };
+  return S.log[k];
+}
+
+/* ---------- Scheduling (SM-2 lite) ---------- */
+function previewInterval(c, g) {
+  // returns [intervalDays, label] without mutating
+  if (g === 'again') return [0, '10 min'];
+  let iv;
+  if (g === 'hard') iv = c.interval ? Math.max(c.interval * 1.2, c.interval + 1) : 1;
+  if (g === 'good') iv = c.interval ? c.interval * c.ease : 4;
+  if (g === 'easy') iv = c.interval ? c.interval * c.ease * 1.3 : 10;
+  iv = Math.min(365, Math.round(iv * 10) / 10);
+  const label = iv < 1.5 ? '1 day' : (iv < 30 ? Math.round(iv) + ' days' : Math.round(iv / 30 * 10) / 10 + ' mo');
+  return [iv, label];
+}
+function applyGrade(c, g) {
+  const now = Date.now();
+  const wasNew = c.state === 'new';
+  if (wasNew) dayLog().introduced++;
+  dayLog().reviews++;
+  if (g === 'again') {
+    if (c.state === 'review') c.lapses++;
+    c.state = 'learning'; c.interval = 0;
+    c.ease = Math.max(1.3, c.ease - 0.2);
+    c.due = now + 10 * MIN;
+  } else {
+    const [iv] = previewInterval(c, g);
+    if (g === 'hard') c.ease = Math.max(1.3, c.ease - 0.15);
+    if (g === 'easy') c.ease = Math.min(3.0, c.ease + 0.15);
+    c.interval = iv; c.state = 'review';
+    c.due = now + iv * DAY;
+  }
+  c.reps++;
+  save();
+}
+
+/* ---------- Queue ---------- */
+function dueReviewCards() {
+  const now = Date.now();
+  return S.cards.filter(c => c.state !== 'new' && c.due <= now).sort((a, b) => a.due - b.due);
+}
+function newAllowance() {
+  return Math.max(0, S.settings.newPerDay - (S.log[todayKey()] ? S.log[todayKey()].introduced : 0));
+}
+function nextNewCards(n) {
+  return S.cards.filter(c => c.state === 'new').sort((a, b) => a.pos - b.pos).slice(0, n);
+}
+function dueCounts() {
+  const rev = dueReviewCards().length;
+  const nw = Math.min(newAllowance(), S.cards.filter(c => c.state === 'new').length);
+  return { rev, nw, total: rev + nw };
+}
+
+/* ---------- Navigation ---------- */
+function show(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  $('view-' + view).classList.add('active');
+  if (view === 'home') renderHome();
+  if (view === 'stats') renderStats();
+  if (view === 'add') renderBrowse();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) show(nav.dataset.nav);
+});
+
+/* ---------- Home ---------- */
+function renderHome() {
+  const { rev, nw, total } = dueCounts();
+  $('due-num').textContent = total;
+  $('due-detail').textContent = total === 0 ? 'All caught up — nothing due right now'
+    : rev + ' to review · ' + nw + ' new';
+  $('btn-start').disabled = total === 0;
+  $('home-sub').textContent = S.cards.length + ' cards in your deck';
+  document.querySelectorAll('#seg-dir button').forEach(b =>
+    b.classList.toggle('on', b.dataset.dir === S.settings.direction));
+  $('new-per-day').value = String(S.settings.newPerDay);
+}
+document.querySelectorAll('#seg-dir button').forEach(b => b.addEventListener('click', () => {
+  S.settings.direction = b.dataset.dir; save(); renderHome();
+}));
+$('new-per-day').addEventListener('change', () => {
+  S.settings.newPerDay = parseInt($('new-per-day').value, 10); save(); renderHome();
+});
+
+/* ---------- Review session ---------- */
+let queue = [], qi = 0, revealed = false, sum = null;
+$('btn-start').addEventListener('click', () => {
+  const rev = dueReviewCards();
+  const nw = nextNewCards(newAllowance());
+  queue = rev.concat(nw);
+  if (!queue.length) return;
+  qi = 0; sum = { again: 0, hard: 0, good: 0, easy: 0 };
+  $('rev-active').classList.remove('hidden');
+  $('rev-summary').classList.add('hidden');
+  show('review'); renderCard();
+});
+function renderCard() {
+  if (qi >= queue.length) return endSession();
+  const c = queue[qi], dir = S.settings.direction;
+  revealed = false;
+  $('flash-dir').textContent = dir === 'es2en' ? 'Español' : 'English';
+  $('flash-prompt').textContent = dir === 'es2en' ? c.es : c.en;
+  $('flash-answer').textContent = dir === 'es2en' ? c.en : c.es;
+  $('flash-answer').classList.add('hidden');
+  $('flash-hint').classList.remove('hidden');
+  $('grades').classList.add('hidden');
+  $('rev-progress').textContent = (queue.length - qi) + ' left';
+  ['again', 'hard', 'good', 'easy'].forEach(g => {
+    $('iv-' + g).textContent = previewInterval(c, g)[1];
+  });
+}
+function reveal() {
+  if (revealed || qi >= queue.length) return;
+  revealed = true;
+  $('flash-answer').classList.remove('hidden');
+  $('flash-hint').classList.add('hidden');
+  $('grades').classList.remove('hidden');
+}
+$('flash').addEventListener('click', reveal);
+document.querySelectorAll('#grades button').forEach(b => b.addEventListener('click', () => {
+  if (!revealed) return;
+  const g = b.dataset.grade, c = queue[qi];
+  applyGrade(c, g); sum[g]++;
+  if (g === 'again') {
+    // show it again a few cards later in this same session
+    const at = Math.min(queue.length, qi + 4);
+    queue.splice(at, 0, c);
+  }
+  qi++; renderCard();
+}));
+function endSession() {
+  $('rev-active').classList.add('hidden');
+  $('rev-summary').classList.remove('hidden');
+  const total = sum.again + sum.hard + sum.good + sum.easy;
+  $('sum-line').textContent = total + ' reviews this session';
+  ['again', 'hard', 'good', 'easy'].forEach(g => $('sum-' + g).textContent = sum[g]);
+}
+document.addEventListener('keydown', e => {
+  if (!$('view-review').classList.contains('active') || !$('rev-summary').classList.contains('hidden')) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); reveal(); }
+  const map = { '1': 'again', '2': 'hard', '3': 'good', '4': 'easy' };
+  if (revealed && map[e.key]) document.querySelector('#grades .g-' + map[e.key]).click();
+});
+
+/* ---------- Add / browse ---------- */
+$('btn-add').addEventListener('click', () => {
+  const es = $('add-es').value.trim(), en = $('add-en').value.trim();
+  const msg = $('add-msg');
+  if (!es || !en) { msg.className = 'msg err'; msg.textContent = 'Both fields are needed.'; return; }
+  if (hasDup(es)) { msg.className = 'msg err'; msg.textContent = '“' + es + '” is already in your deck.'; return; }
+  const minPos = S.cards.reduce((m, c) => Math.min(m, c.pos), 1000);
+  S.cards.push(newCard(es, en, minPos - 1)); // your own words come up first
+  save();
+  msg.className = 'msg ok'; msg.textContent = 'Added “' + es + '”. It will appear in your next session.';
+  $('add-es').value = ''; $('add-en').value = ''; $('add-es').focus();
+  renderBrowse();
+});
+function renderBrowse() {
+  const q = norm($('browse-q').value || '');
+  const list = $('browse-list');
+  let cards = S.cards;
+  if (q) cards = cards.filter(c => norm(c.es).includes(q) || norm(c.en).includes(q));
+  const shown = cards.slice(0, 50);
+  list.innerHTML = '';
+  shown.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'browse-row';
+    const w = document.createElement('div'); w.className = 'words';
+    w.textContent = c.es; const sm = document.createElement('small'); sm.textContent = c.en; w.appendChild(sm);
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕';
+    del.addEventListener('click', () => {
+      if (!confirm('Delete “' + c.es + '”?')) return;
+      S.cards = S.cards.filter(x => x.id !== c.id); save(); renderBrowse();
+    });
+    row.appendChild(w); row.appendChild(del); list.appendChild(row);
+  });
+  if (cards.length > 50) {
+    const more = document.createElement('div'); more.className = 'browse-row';
+    more.innerHTML = '<div class="words"><small>' + (cards.length - 50) + ' more — refine your search</small></div>';
+    list.appendChild(more);
+  }
+  if (!cards.length) list.innerHTML = '<div class="browse-row"><div class="words"><small>No matches.</small></div></div>';
+}
+$('browse-q').addEventListener('input', renderBrowse);
+
+/* ---------- CSV import ---------- */
+function parseCsvLine(line) {
+  // supports optional quotes: "hola, amigo","hello, friend"
+  const m = line.match(/^\s*"(.*?)"\s*,\s*"(.*?)"\s*$/);
+  if (m) return [m[1], m[2]];
+  const i = line.indexOf(',');
+  if (i < 0) return null;
+  return [line.slice(0, i).trim(), line.slice(i + 1).trim()];
+}
+function importCsv(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  let added = 0, skipped = 0, bad = 0;
+  const minPos = S.cards.reduce((m, c) => Math.min(m, c.pos), 1000);
+  lines.forEach((line, idx) => {
+    const p = parseCsvLine(line);
+    if (!p || !p[0] || !p[1]) { bad++; return; }
+    if (idx === 0 && /^spanish$/i.test(p[0]) && /^english$/i.test(p[1])) return; // header row
+    if (hasDup(p[0])) { skipped++; return; }
+    S.cards.push(newCard(p[0], p[1], minPos - 1 - added));
+    added++;
+  });
+  if (added) save();
+  const msg = $('csv-msg');
+  msg.className = added ? 'msg ok' : 'msg err';
+  msg.textContent = added + ' added' + (skipped ? ', ' + skipped + ' duplicates skipped' : '') + (bad ? ', ' + bad + ' lines unreadable' : '') + '.';
+}
+$('btn-csv-import').addEventListener('click', () => {
+  const t = $('csv-text').value;
+  if (!t.trim()) { $('csv-msg').className = 'msg err'; $('csv-msg').textContent = 'Nothing to import.'; return; }
+  importCsv(t); $('csv-text').value = '';
+});
+$('btn-csv-file').addEventListener('click', () => $('csv-file').click());
+$('csv-file').addEventListener('change', () => {
+  const f = $('csv-file').files[0];
+  if (!f) return;
+  f.text().then(importCsv);
+  $('csv-file').value = '';
+});
+
+/* ---------- Backup ---------- */
+$('btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'spanish-drill-backup-' + todayKey() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('data-msg').className = 'msg ok';
+  $('data-msg').textContent = 'Backup exported — save it to Files.';
+});
+$('btn-restore').addEventListener('click', () => $('restore-file').click());
+$('restore-file').addEventListener('change', () => {
+  const f = $('restore-file').files[0];
+  if (!f) return;
+  f.text().then(t => {
+    let data;
+    try { data = JSON.parse(t); } catch { data = null; }
+    if (!data || !Array.isArray(data.cards) || !data.settings) {
+      $('data-msg').className = 'msg err'; $('data-msg').textContent = 'That file is not a Spanish Drill backup.'; return;
+    }
+    if (!confirm('Replace your current deck and progress with this backup (' + data.cards.length + ' cards)?')) return;
+    S = data; save();
+    $('data-msg').className = 'msg ok'; $('data-msg').textContent = 'Backup restored — ' + S.cards.length + ' cards.';
+    renderHome();
+  });
+  $('restore-file').value = '';
+});
+
+/* ---------- Stats ---------- */
+function renderStats() {
+  $('st-total').textContent = S.cards.length;
+  $('st-learned').textContent = S.cards.filter(c => c.state === 'review').length;
+  $('st-new').textContent = S.cards.filter(c => c.state === 'new').length;
+  const k = todayKey();
+  $('st-today').textContent = S.log[k] ? S.log[k].reviews : 0;
+  $('st-alltime').textContent = Object.values(S.log).reduce((a, d) => a + d.reviews, 0);
+  // streak: consecutive days with reviews, ending today or yesterday
+  let streak = 0, t = Date.now();
+  if (!S.log[todayKey(t)] || !S.log[todayKey(t)].reviews) t -= DAY;
+  while (S.log[todayKey(t)] && S.log[todayKey(t)].reviews > 0) { streak++; t -= DAY; }
+  $('st-streak').textContent = streak;
+  // 7-day forecast
+  const fc = $('forecast'); fc.innerHTML = '';
+  const now = Date.now();
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const names = ['Today', 'Tomorrow'];
+  let counts = [], max = 1;
+  for (let d = 0; d < 7; d++) {
+    const end = startOfToday.getTime() + (d + 1) * DAY;
+    const start = d === 0 ? -Infinity : startOfToday.getTime() + d * DAY;
+    const n = S.cards.filter(c => c.state !== 'new' && c.due > start && c.due <= end).length;
+    counts.push(n); max = Math.max(max, n);
+  }
+  counts.forEach((n, d) => {
+    const day = new Date(startOfToday.getTime() + d * DAY);
+    const label = names[d] || day.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    const row = document.createElement('div'); row.className = 'forecast-row';
+    row.innerHTML = '<div class="d"></div><div class="bar"></div><div class="n"></div>';
+    row.querySelector('.d').textContent = label;
+    row.querySelector('.bar').style.width = Math.round(n / max * 60) + '%';
+    row.querySelector('.n').textContent = n;
+    fc.appendChild(row);
+  });
+}
+
+/* ---------- Boot ---------- */
+(async function init() {
+  try {
+    S = await idbGet('state');
+  } catch (e) { console.error('idb load failed', e); }
+  if (!S) { S = defaultState(); save(); }
+  if (!S.settings) S.settings = { direction: 'es2en', newPerDay: 20 };
+  renderHome();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw failed', e));
+  }
+})();
+</script>
+</body>
+</html>
